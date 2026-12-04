@@ -1,10 +1,7 @@
 """Read-only DuckDB execution over a governed analytics semantic layer."""
 from __future__ import annotations
-
 from typing import Any, Sequence
-
 from .semantic import DIMENSIONS, METRICS, validate_plan
-
 
 class DuckDBAnalytics:
     def __init__(self, database: str = ":memory:"):
@@ -37,12 +34,16 @@ class DuckDBAnalytics:
 
     def execute(self, plan: dict) -> list[dict[str, Any]]:
         safe = validate_plan(plan)
-        metric = METRICS[safe["metric"]]["expression"]
+        column = METRICS[safe["metric"]]["column"]
+        aggregation = safe["aggregation"]
+        if aggregation == "count_distinct":
+            expression = f"COUNT(DISTINCT {column})"
+        else:
+            expression = f"{aggregation.upper()}({column})"
         dimension = safe["dimension"]
         if dimension:
             field = DIMENSIONS[dimension]
-            sql = f"SELECT {field} AS dimension, {metric} AS value FROM orders GROUP BY {field} ORDER BY {field}"
+            sql = f"SELECT {field} AS dimension, {expression} AS value FROM orders GROUP BY {field} ORDER BY {field}"
         else:
-            sql = f"SELECT {metric} AS value FROM orders"
-        rows = self.connection.execute(sql).fetchdf().to_dict(orient="records")
-        return rows
+            sql = f"SELECT {expression} AS value FROM orders"
+        return self.connection.execute(sql).fetchdf().to_dict(orient="records")
