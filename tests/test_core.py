@@ -35,3 +35,10 @@ def test_semantic_catalog_accepts_only_approved_metrics_and_dimensions():
         validate_plan({"metric": "salary", "dimension": "region"})
     with pytest.raises(ValueError):
         validate_plan({"metric": "revenue", "dimension": "email"})
+
+
+def test_semantic_catalog_rejects_incompatible_aggregation():
+    from ai_data_analyst_decision_intelligence.semantic import validate_plan
+
+    with pytest.raises(ValueError):
+        validate_plan({"metric": "orders", "aggregation": "sum"})
