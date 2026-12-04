@@ -1,0 +1,12 @@
+name: ai_data_analyst
+version: "1.0.0"
+config-version: 2
+profile: ai_data_analyst
+model-paths: ["models"]
+seed-paths: ["seeds"]
+models:
+  ai_data_analyst:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
