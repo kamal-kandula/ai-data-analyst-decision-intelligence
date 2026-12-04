@@ -1,0 +1,6 @@
+order_id,revenue,region,channel,product_category,order_month
+o-1001,120.0,west,web,electronics,2026-11
+o-1002,85.0,east,store,home,2026-11
+o-1003,210.0,west,web,electronics,2026-12
+o-1004,45.0,south,partner,apparel,2026-12
+o-1005,160.0,east,web,home,2026-12
