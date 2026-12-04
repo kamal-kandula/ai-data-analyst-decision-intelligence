@@ -23,3 +23,15 @@ def test_record_validation_rejects_non_objects_and_nan():
 def test_boolean_is_not_treated_as_number(): assert analyze([{"v":True}],"v")==[]
 def test_metric_identifier_is_validated():
  with pytest.raises(ValueError): analyze([],"revenue amount")
+
+
+def test_semantic_catalog_accepts_only_approved_metrics_and_dimensions():
+    from ai_data_analyst_decision_intelligence.semantic import validate_plan
+
+    assert validate_plan({"metric": "revenue", "dimension": "region"}) == {
+        "metric": "revenue", "dimension": "region", "aggregation": "sum"
+    }
+    with pytest.raises(ValueError):
+        validate_plan({"metric": "salary", "dimension": "region"})
+    with pytest.raises(ValueError):
+        validate_plan({"metric": "revenue", "dimension": "email"})
