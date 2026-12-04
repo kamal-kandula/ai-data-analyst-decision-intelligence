@@ -25,4 +25,11 @@ def validate_plan(plan: dict) -> dict:
         raise ValueError(f"dimension must be one of {sorted(DIMENSIONS)} or null")
     if aggregation not in AGGREGATIONS:
         raise ValueError(f"aggregation must be one of {sorted(AGGREGATIONS)}")
+    compatible = {
+        "revenue": {"sum", "avg", "count", "min", "max"},
+        "orders": {"count", "count_distinct"},
+        "average_order_value": {"avg"},
+    }
+    if aggregation not in compatible[metric]:
+        raise ValueError(f"aggregation {aggregation} is not compatible with metric {metric}")
     return {"metric": metric, "dimension": dimension, "aggregation": aggregation}
